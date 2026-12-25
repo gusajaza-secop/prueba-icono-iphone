@@ -3,15 +3,19 @@
 set -u
 URL=$1; ICONO=$2; SITIO=$(echo "$URL" | cut -d/ -f3); S=/tmp/salida; rm -rf $S; mkdir -p $S
 xcodegen generate -q; swiftc -O ocr.swift -o /tmp/ocr || exit 1
-for i in 1 2 3 4 5 6 7 8; do TIPO=; read RT VER TIPO < <(xcrun simctl list runtimes -j | python3 -c '
+# primero crea un iPhone nuevo; si el equipo no trae la lista de modelos, usa uno de los que ya trae
+sale(){ xcrun simctl list -j 2>/dev/null | python3 -c '
 import json,sys,re
-r=[x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"] and x["platform"]=="iOS"];r.sort(key=lambda x:[int(n) for n in x["version"].split(".")]);r=r[-1]
-t=[(int(m.group(1)),d["identifier"]) for d in r["supportedDeviceTypes"] for m in [re.search(r"iPhone-(\d+)-Pro-Max$",d["identifier"])] if m]
-print(r["identifier"],r["version"],max(t)[1])')
-[ -n "$TIPO" ] && break; sleep 20; done
+d=json.load(sys.stdin);v=lambda x:[int(n) for n in x["version"].split(".")];n=lambda t:int((re.search(r"iPhone-(\d+)",t) or [0,0])[1])
+r=[x for x in d["runtimes"] if x.get("isAvailable") and "iOS" in x["identifier"]];r.sort(key=v);r=r[-1]
+t=[x["identifier"] for x in r.get("supportedDeviceTypes",[]) if "iPhone" in x["identifier"]] or [x["identifier"] for x in d["devicetypes"] if "iPhone" in x["identifier"]]
+t.sort(key=lambda x:(x.endswith("Pro-Max"),n(x)));e=[x["udid"] for x in d["devices"].get(r["identifier"],[]) if "iPhone" in x["name"]]
+print(r["identifier"],r["version"],t[-1] if t else "-",e[-1] if e else "-")'; }
+for i in 1 2 3 4 5 6; do read RT VER TIPO YA < <(sale); [ -n "${VER:-}" ] && break; sleep 20; done
 echo "iOS $VER · $TIPO"
 C=$(xcrun simctl create prueba "$TIPO" "$RT" 2>&1); ID=$(echo "$C" | grep -oE '[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}' | tail -1)
-[ -n "$ID" ] || { echo "== no se creó: $C"; exit 1; }
+[ -n "$ID" ] || { echo "== no se creó, uso el que ya trae: $C"; ID=$YA; }
+[ "$ID" != - ] || { xcrun simctl list | head -60; exit 1; }
 xcrun simctl boot $ID; xcrun simctl bootstatus $ID >/dev/null
 xcodebuild build-for-testing -project IconoSinRed.xcodeproj -scheme Prueba -destination "id=$ID" -derivedDataPath dd -quiet || exit 1
 mira(){ f=$1; t=$(/tmp/ocr "$S/$f.png" "$S/$f.jpg"); v="NO SE SABE"
