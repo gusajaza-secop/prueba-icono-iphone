@@ -14,14 +14,15 @@ C=$(xcrun simctl create prueba "$TIPO" "$RT" 2>&1); ID=$(echo "$C" | grep -oE '[
 xcrun simctl boot $ID; xcrun simctl bootstatus $ID >/dev/null
 xcodebuild build-for-testing -project IconoSinRed.xcodeproj -scheme Prueba -destination "id=$ID" -derivedDataPath dd -quiet || exit 1
 mira(){ f=$1; t=$(/tmp/ocr "$S/$f.png" "$S/$f.jpg"); v="NO SE SABE"
-  case "$t" in *"no internet"*|*"not connected"*|*"open the page"*|*"Open Page"*) v="ERROR DE RED";; *"Listo para trabajar"*) v="ABRE Y LISTO";; *"Inicia sesi"*|*"CONTROL MAQUINARIA"*) v="ABRE";; esac
-  echo "RESULTADO $f: $v :: $(echo "$t" | cut -c1-700)"; [ "${2:-}" = foto ] && { echo "FOTO $f"; base64 -i "$S/$f.jpg" | fold -w 3000 | sed 's/^/B64 /'; echo "FIN $f"; }; return 0; }
-paso(){ echo "== $1"; TEST_RUNNER_PASO=$1 TEST_RUNNER_ICONO="$ICONO" TEST_RUNNER_SALIDA=$S xcodebuild test-without-building -project IconoSinRed.xcodeproj -scheme Prueba -destination "id=$ID" -derivedDataPath dd -only-testing:Prueba/Prueba/$2 > $S/$1.log 2>&1; r=$?; grep -E "error:" $S/$1.log | cut -c1-300
+  case "$t" in *"no internet"*|*"not connected"*|*"open the page"*|*"Open Page"*) v="ERROR DE RED";; *"Listo para trabajar"*) v="ABRE Y LISTO";; *"Falta el"*cono*) v="SAFARI AVISA";; *"Inicia sesi"*|*"CONTROL MAQUINARIA"*) v="ABRE";; esac
+  echo "RESULTADO $f: $v :: $(echo "$t" | cut -c1-900)"; [ "${2:-}" = foto ] && { echo "FOTO $f"; base64 -i "$S/$f.jpg" | fold -w 3000 | sed 's/^/B64 /'; echo "FIN $f"; }; return 0; }
+paso(){ echo "== $1"; TEST_RUNNER_PASO=$1 TEST_RUNNER_ICONO="$ICONO" TEST_RUNNER_SALIDA=$S xcodebuild test-without-building -project IconoSinRed.xcodeproj -scheme Prueba -destination "id=$ID" -derivedDataPath dd -only-testing:Prueba/Prueba/$2 > $S/$1.log 2>&1; r=$?; grep -E "error:|^ICONOS" $S/$1.log | cut -c1-600
   if [ $r != 0 ] || [ $2 != test1Agregar ]; then for g in $(ls $S/$1-*.png | xargs -n1 basename | sed 's/.png//'); do mira $g foto; done; fi; return $r; }
 reinicia(){ xcrun simctl shutdown $ID; xcrun simctl boot $ID; xcrun simctl bootstatus $ID >/dev/null; sleep 8; }
 dns(){ sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder; sleep 2; }
 xcrun simctl openurl $ID "$URL"; sleep 15
 paso 1-agregar test1Agregar || exit 2
+mira 1-agregar-safari foto; mira 1-agregar-inicio foto
 corta(){ printf '127.0.0.1 %s\n::1 %s\n' $SITIO $SITIO | sudo tee -a /etc/hosts >/dev/null; dns; }
 vuelve(){ sudo sed -i '' "/ $SITIO\$/d" /etc/hosts; dns; }
 # el ícono recién puesto, que nunca se ha abierto con red

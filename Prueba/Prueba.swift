@@ -43,6 +43,7 @@ final class Prueba: XCTestCase {
         XCUIDevice.shared.press(.home); sleep(2)
         let i = casa.icons[icono].firstMatch
         for _ in 0..<4 where !(i.exists && i.isHittable) { casa.swipeLeft(); sleep(1) }
+        guarda("inicio"); if !i.exists { print("ICONOS " + casa.icons.allElementsBoundByIndex.map { $0.label }.joined(separator: ", ")) }
         XCTAssertTrue(i.waitForExistence(timeout: 5), "no está el ícono"); i.tap()
     }
     /// Solo toma fotos; el texto lo lee ocr.swift en el equipo que corre la prueba.
