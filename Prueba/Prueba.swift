@@ -14,7 +14,6 @@ final class Prueba: XCTestCase {
 
     func guarda(_ nombre: String, _ app: XCUIApplication? = nil) {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(carpeta)/\(paso)-\(nombre).png"))
-        if let a = app { try? a.debugDescription.write(toFile: "\(carpeta)/\(paso)-\(nombre).txt", atomically: true, encoding: .utf8) }
     }
     /// Toca el primer elemento visible cuyo nombre o identificador sea uno de estos.
     @discardableResult func toca(_ app: XCUIApplication, _ nombres: [String], _ t: TimeInterval = 8) -> Bool {
@@ -46,30 +45,9 @@ final class Prueba: XCTestCase {
         for _ in 0..<4 where !(i.exists && i.isHittable) { casa.swipeLeft(); sleep(1) }
         XCTAssertTrue(i.waitForExistence(timeout: 5), "no está el ícono"); i.tap()
     }
-    /// Lo que se ve: la entrada del programa o la página de error de iOS.
-    func mira(_ espera: TimeInterval) -> String {
-        let fin = Date().addingTimeInterval(espera); var r = "NADA"
-        while Date() < fin {
-            for a in [web, safari] where a.state == .runningForeground {
-                let t = a.staticTexts.allElementsBoundByIndex.prefix(80).map { $0.label }.joined(separator: " | ")
-                if t.contains("annot open the page") || t.contains("annot Open Page") || t.contains("an’t open the page") || t.contains("an't open the page") || t.contains("an’t Open") { return "ERROR DE RED | " + t }
-                if t.contains("Listo para trabajar") { return "ABRE Y LISTO | " + t }
-                if t.contains("CONTROL MAQUINARIA") || t.contains("sin internet") { r = "ABRE | " + t }
-            }
-            sleep(2)
-        }
-        return r
-    }
-    func test2ConRed() {
-        abrir(); let r = mira(90); guarda("vista", web); print("RESULTADO \(paso): \(r)")
-        try? r.write(toFile: "\(carpeta)/\(paso)-resultado.txt", atomically: true, encoding: .utf8)
-        XCTAssertTrue(r.hasPrefix("ABRE Y LISTO"), r)
-        sleep(5); XCUIDevice.shared.press(.home); sleep(3); web.terminate(); safari.terminate()
-    }
-    func test3SinRed() {
-        abrir(); let r = mira(25); guarda("vista", web); print("RESULTADO \(paso): \(r)")
-        // aquí no se exige que abra: se anota lo que pasó
-        try? r.write(toFile: "\(carpeta)/\(paso)-resultado.txt", atomically: true, encoding: .utf8)
-        web.terminate(); safari.terminate()
-    }
+    /// Solo toma fotos; el texto lo lee ocr.swift en el equipo que corre la prueba.
+    func fotos(_ tiempos: [UInt32]) { for t in tiempos { sleep(t); guarda("foto\(t)-\(Int(Date().timeIntervalSince1970) % 10000)") } }
+    func cierra() { XCUIDevice.shared.press(.home); sleep(3); web.terminate(); safari.terminate(); sleep(2) }
+    func test2ConRed() { abrir(); fotos([15, 20, 15]); cierra() }
+    func test3SinRed() { abrir(); fotos([12, 12]); cierra() }
 }

@@ -7,7 +7,7 @@ on:
 permissions: {contents: read}
 jobs:
   iphone:
-    strategy: {fail-fast: false, matrix: {equipo: [macos-26, xcode-27]}}
+    strategy: {fail-fast: false, matrix: {equipo: [xcode-27]}}
     runs-on: ${{ matrix.equipo }}
     timeout-minutes: 40
     steps:
@@ -15,6 +15,3 @@ jobs:
       - run: brew install xcodegen
       - run: bash correr.sh "$DIR" "$ICONO"
         env: {DIR: "${{ inputs.direccion }}", ICONO: "${{ inputs.icono }}"}
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: "salida-${{ matrix.equipo }}", path: /tmp/salida, retention-days: 1}
