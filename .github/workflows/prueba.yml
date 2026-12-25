@@ -5,6 +5,7 @@ on:
       direccion: {description: Dirección que se prueba, required: true, default: "https://prueba-maquinaria.programasjb.com.co/"}
       icono: {description: Nombre del ícono, required: true, default: PRUEBA MAQ}
       equipos: {description: Equipos, required: true, default: '["macos-26","xcode-27"]'}
+      modo: {description: icono o datos, required: true, default: icono}
 permissions: {contents: read}
 jobs:
   iphone:
@@ -14,5 +15,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
-      - run: bash correr.sh "$DIR" "$ICONO"
-        env: {DIR: "${{ inputs.direccion }}", ICONO: "${{ inputs.icono }}"}
+      - run: bash $([ "$MODO" = datos ] && echo correr_datos.sh || echo correr.sh) "$DIR" "$ICONO"
+        env: {MODO: "${{ inputs.modo }}", DIR: "${{ inputs.direccion }}", ICONO: "${{ inputs.icono }}"}
