@@ -3,6 +3,7 @@
 set -u
 URL=$1; ICONO=$2; SITIO=$(echo "$URL" | cut -d/ -f3); S=/tmp/salida; rm -rf $S; mkdir -p $S
 xcodegen generate -q; swiftc -O ocr.swift -o /tmp/ocr || exit 1
+for i in 1 2 3 4 5 6 7 8; do xcrun simctl list runtimes | grep -q '^iOS' && break; sleep 15; done
 read RT VER TIPO < <(xcrun simctl list runtimes -j | python3 -c '
 import json,sys,re
 r=[x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"] and x["platform"]=="iOS"];r.sort(key=lambda x:[int(n) for n in x["version"].split(".")]);r=r[-1]
