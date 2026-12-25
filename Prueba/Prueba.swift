@@ -36,7 +36,14 @@ final class Prueba: XCTestCase {
             for _ in 0..<4 { if safari.descendants(matching: .any)["Add to Home Screen"].firstMatch.isHittable { break }; safari.swipeUp() }
             guarda("lista", safari); XCTAssertTrue(toca(safari, ["Add to Home Screen"], 5), "sin Agregar a inicio")
         }
-        sleep(4); guarda("agregar", safari)
+        sleep(4)
+        // a veces el primer toque cae mientras la lista se mueve: se repite hasta que salga el botón Add
+        let add = safari.buttons["Add"].firstMatch
+        for _ in 0..<4 where !(add.waitForExistence(timeout: 4) && add.isHittable) {
+            let i = safari.descendants(matching: .any)["Add to Home Screen"].firstMatch
+            if i.exists { i.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap() }; sleep(3)
+        }
+        guarda("agregar", safari)
         XCTAssertTrue(toca(safari, ["Add"], 8), "sin Agregar"); sleep(4); guarda("inicio", casa)
     }
     func abrir() {
