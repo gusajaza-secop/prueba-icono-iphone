@@ -1,0 +1,20 @@
+name: prueba
+on:
+  workflow_dispatch:
+    inputs:
+      direccion: {description: Dirección que se prueba, required: true, default: "https://prueba-maquinaria.programasjb.com.co/"}
+      icono: {description: Nombre del ícono, required: true, default: PRUEBA MAQ}
+permissions: {contents: read}
+jobs:
+  iphone:
+    strategy: {fail-fast: false, matrix: {equipo: [macos-26, xcode-27]}}
+    runs-on: ${{ matrix.equipo }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: bash correr.sh "$DIR" "$ICONO"
+        env: {DIR: "${{ inputs.direccion }}", ICONO: "${{ inputs.icono }}"}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "salida-${{ matrix.equipo }}", path: /tmp/salida, retention-days: 1}

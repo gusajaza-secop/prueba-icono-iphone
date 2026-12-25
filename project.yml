@@ -1,0 +1,18 @@
+name: IconoSinRed
+options: {bundleIdPrefix: prueba.icono, deploymentTarget: {iOS: "18.0"}}
+targets:
+  App:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings: {GENERATE_INFOPLIST_FILE: YES, CODE_SIGNING_ALLOWED: NO, PRODUCT_BUNDLE_IDENTIFIER: prueba.icono.app}
+  Prueba:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Prueba]
+    dependencies: [{target: App}]
+    settings: {GENERATE_INFOPLIST_FILE: YES, CODE_SIGNING_ALLOWED: NO, TEST_TARGET_NAME: App}
+schemes:
+  Prueba:
+    build: {targets: {App: all, Prueba: [test]}}
+    test: {targets: [Prueba]}
