@@ -1,5 +1,6 @@
 // ocr.swift FOTO SALIDA.jpg : lee el texto de la foto. Quita y recorta todo desde la primera línea con datos de contacto.
-import Vision, AppKit
+import Vision
+import AppKit
 let a = CommandLine.arguments, img = NSImage(contentsOfFile: a[1])!.cgImage(forProposedRect: nil, context: nil, hints: nil)!
 let r = VNRecognizeTextRequest(); r.recognitionLevel = .accurate; r.recognitionLanguages = ["es-ES", "en-US"]
 try! VNImageRequestHandler(cgImage: img).perform([r])
