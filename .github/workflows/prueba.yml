@@ -7,7 +7,7 @@ on:
 permissions: {contents: read}
 jobs:
   iphone:
-    strategy: {fail-fast: false, matrix: {equipo: [xcode-27]}}
+    strategy: {fail-fast: false, matrix: {equipo: [macos-26, xcode-27]}}
     runs-on: ${{ matrix.equipo }}
     timeout-minutes: 40
     steps:
